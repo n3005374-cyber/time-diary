@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
     <title>AI 拾光日记 | 挚友版</title>
     <link href="https://fonts.googleapis.com/css2?family=Long+Cang&family=Noto+Serif+SC:wght@400;600&family=Caveat:wght@500&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -34,17 +34,17 @@
 
         body {
             margin: 0; padding: 0;
-            /* 桌面默认背景：深胡桃木色 */
             background-color: #dcd6ce; 
             background-image: url('https://www.transparenttextures.com/patterns/wood-pattern.png');
-            height: 100vh; overflow: hidden;
+            height: 100vh; height: 100dvh;
+            overflow: hidden;
             display: flex; justify-content: center; align-items: center;
             font-family: var(--font-body);
             color: var(--ink-color);
             user-select: none; 
         }
         
-        input, textarea { user-select: auto !important; }
+        input, textarea, select { user-select: auto !important; }
 
         /* === 核心容器 === */
         #journal-paper {
@@ -77,9 +77,9 @@
         
         @media (max-width: 600px) {
             body { background: #000; }
-            #journal-paper { max-width: 100%; max-height: 100%; border-radius: 0; height: 100vh; box-shadow: none; }
+            #journal-paper { max-width: 100%; max-height: 100%; border-radius: 0; height: 100dvh; box-shadow: none; }
             .page { padding: 15px 15px 140px 15px !important; }
-            .footer-dock { width: 100% !important; max-width: 100% !important; padding: 0 10px; bottom: 10px !important; }
+            .footer-dock { bottom: calc(10px + env(safe-area-inset-bottom)) !important; }
         }
         
         #journal-paper.rainy { filter: sepia(0.3) contrast(0.9) brightness(0.9); }
@@ -97,10 +97,7 @@
             display: flex; justify-content: space-between; align-items: center; width: 100%;
         }
 
-        .brand h1 { 
-            font-family: var(--font-hand); font-size: 26px; margin: 0; 
-            color: #2c3e50; line-height: 1; 
-        }
+        .brand h1 { font-family: var(--font-hand); font-size: 26px; margin: 0; color: #2c3e50; line-height: 1; }
         .brand span { font-family: var(--font-en); font-size: 13px; color: #95a5a6; letter-spacing: 1px;}
 
         .top-actions { display: flex; gap: 8px; align-items: center; }
@@ -169,17 +166,6 @@
             letter-spacing: 2px;
         }
 
-        .flashback-card {
-            width: 95%; margin: 10px auto 30px auto;
-            background: #fff; padding: 20px; border-radius: 8px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
-            border-left: 4px solid #34495e; position: relative;
-            transform: rotate(-0.5deg); animation: fadeIn 0.8s ease;
-        }
-        .flashback-tag { position: absolute; top: 12px; right: 15px; background: #f0f0f0; color: #34495e; padding: 2px 8px; font-size: 11px; border-radius: 4px; font-family: var(--font-ui); }
-        .flashback-content { font-size: 15px; color: #555; line-height: 1.8; font-style: italic; font-family: var(--font-body); }
-        .flashback-date { font-size: 13px; color: #999; margin-bottom: 8px; font-weight: bold; font-family: var(--font-en); }
-
         .msg-group { margin-bottom: 25px; clear: both; animation: fadeIn 0.5s ease; }
         .msg-ai { color: #2c3e50; font-size: 16px; margin-right: 15px; line-height: 32px; text-align: justify; font-weight: 500; }
         .ai-name { font-size: 12px; color: var(--highlight); font-weight: bold; margin-bottom: 0px; font-family: var(--font-ui); text-transform: uppercase; letter-spacing: 1px; }
@@ -234,9 +220,10 @@
             letter-spacing: 1px; font-weight: bold;
         }
 
+        /* 修复：底部输入栏布局 */
         .input-bar {
             background: #fff; border-radius: 30px;
-            padding: 8px 8px 8px 20px;
+            padding: 8px 8px 8px 15px;
             display: flex; align-items: center; gap: 10px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.08);
             border: 1px solid rgba(0,0,0,0.05);
@@ -254,110 +241,68 @@
             min-width: 20px; 
         }
         
-        /* 强制图标不换行，不被压缩 */
+        /* 强制图标区域不收缩 */
         .tools { 
             display: flex; gap: 8px; align-items: center; 
-            flex-shrink: 0; /* 关键：禁止缩小 */
-            min-width: fit-content; 
+            flex-shrink: 0; /* 关键：防挤压 */
+            min-width: fit-content;
             margin-left: 5px;
         }
         .tool-btn {
             width: 40px; height: 40px; border-radius: 50%; border: none;
             background: #f7f7f7; color: #888; cursor: pointer;
             display: flex; align-items: center; justify-content: center;
-            transition: all 0.2s; font-size: 16px; 
-            flex-shrink: 0; /* 禁止缩小 */
+            transition: all 0.2s; font-size: 16px; flex-shrink: 0;
         }
         .tool-btn:hover { background: #eee; color: #333; }
         .tool-btn.active { background: var(--accent-purple); color: #fff; }
         .send-btn { background: var(--ink-color); color: #fff; font-size: 14px;}
-        
-        /* === 登录遮罩 === */
-        #login-overlay {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background-color: #f7f5f0; 
-            background-image: url('https://www.transparenttextures.com/patterns/cream-paper.png');
-            z-index: 1000;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            transition: opacity 0.8s ease-in-out;
-        }
-        .login-box { 
-            text-align: center; width: 80%; max-width: 380px; padding: 40px; 
-            border: 2px double rgba(0,0,0,0.1); border-radius: 4px; position: relative;
-        }
-        .login-box::before, .login-box::after { content: '❧'; position: absolute; font-size: 24px; color: #bbb; }
-        .login-box::before { top: 10px; left: 10px; }
-        .login-box::after { bottom: 10px; right: 10px; transform: rotate(180deg); }
-        
-        .login-input {
-            border: none; border-bottom: 1px solid #999; background: transparent;
-            font-size: 18px; padding: 8px; text-align: center; outline: none;
-            font-family: var(--font-body); width: 100%; margin-bottom: 25px;
-            color: #333; transition: border-color 0.3s;
-        }
-        .login-input::placeholder { color: #ccc; font-style: italic; }
-        .login-input:focus { border-color: var(--highlight); }
-        .start-btn {
-            background: var(--ink-color); color: #fff; border: none; 
-            padding: 12px 40px; border-radius: 50px; font-size: 16px; 
-            font-family: var(--font-body); cursor: pointer; 
-            box-shadow: 0 5px 15px rgba(0,0,0,0.15); margin-top: 10px;
-            transition: transform 0.2s;
-        }
 
-        /* === 其他辅助样式 === */
-        .hidden { display: none; }
-        .typing { font-size: 12px; color: #aaa; font-style: italic; margin-left: 5px; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-        /* === 胶囊输入浮层 === */
-        #capsule-date-picker {
-            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            background: #fff; padding: 30px; border-radius: 16px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.25); z-index: 9999;
-            display: none; flex-direction: column; gap: 18px; border-left: 6px solid var(--accent-purple);
-            width: 85%; max-width: 320px; animation: fadeIn 0.3s;
-            pointer-events: auto;
-        }
-        #capsule-date-picker.show { display: flex; }
-        #capsule-backdrop {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(44, 62, 80, 0.4); z-index: 9998;
-            display: none; backdrop-filter: blur(4px);
-        }
-        #capsule-backdrop.show { display: block; }
+        /* === 2. 往事 (History) - 修复布局 === */
+        /* 关键修复：增加 Gap 防止糊在一起 */
+        .history-tabs { display: flex; justify-content: center; margin-bottom: 25px; gap: 60px; }
         
-        #capsule-date-input { 
-            padding: 12px; border: 1px solid #ccc; border-radius: 8px; 
-            font-family: var(--font-ui); font-size: 16px; width: 100%; 
-            background: #fff; color: #333; outline: none;
-            transition: border-color 0.2s; cursor: pointer;
-        }
-        #capsule-date-input:focus { border-color: var(--accent-purple); }
-        
-        .capsule-confirm-btn { 
-            background: var(--accent-purple); color: white; border: none; 
-            padding: 12px; border-radius: 25px; font-weight: bold; 
-            cursor: pointer; font-size: 15px; transition: transform 0.1s;
-            box-shadow: 0 4px 10px rgba(155, 89, 182, 0.3);
-        }
-        .capsule-confirm-btn:active { transform: scale(0.95); }
-        #capsule-error-msg {
-            color: #e74c3c; font-size: 12px; text-align: center; 
-            margin-top: -5px; display: none; font-weight: bold;
-        }
+        .sub-tab { font-size: 15px; color: #bbb; cursor: pointer; padding-bottom: 5px; border-bottom: 2px solid transparent; font-family: var(--font-body); }
+        .sub-tab.active { color: var(--ink-color); border-color: var(--highlight); font-weight: bold; }
 
-        /* 账本样式 */
+        /* 瀑布流卡片 */
+        .masonry-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; padding-bottom: 20px; }
+        .memory-card-row { background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05); transition: transform 0.2s; position: relative; cursor: pointer; border: 1px solid rgba(0,0,0,0.03); }
+        .memory-card-row:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+        .memory-cover-img { width: 100%; height: 110px; object-fit: cover; filter: sepia(0.1); border-bottom: 1px solid #f0f0f0; display: block; }
+        .memory-no-img { height: 80px; background: #fafafa; display: flex; align-items: center; justify-content: center; color: #ddd; font-size: 24px; }
+        .memory-mood-stamp { position: absolute; top: 10px; right: 10px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .memory-content { padding: 12px; }
+        .memory-meta { font-size: 11px; color: #aaa; margin-bottom: 5px; font-family: var(--font-en); letter-spacing: 1px; }
+        .memory-title { font-size: 15px; font-weight: bold; color: #333; line-height: 1.4; margin-bottom: 6px; }
+        .memory-text { font-size: 13px; color: #666; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+        .timeline { border-left: 2px solid #e0e0e0; margin-left: 10px; padding-left: 30px; }
+        
+        .capsule-card { background: #fff; border: 1px solid #f0f0f0; padding: 20px; border-radius: 16px; margin-bottom: 20px; position: relative; box-shadow: 2px 4px 15px rgba(0,0,0,0.03); opacity: 0.9; }
+        .capsule-card.locked { background: #f9f9f9; color: #aaa; border: 1px dashed #ddd; }
+        .capsule-card.unlocked { border-left: 5px solid var(--accent-purple); opacity: 1; cursor: pointer;}
+        .capsule-icon { font-size: 28px; margin-bottom: 10px; display: block; text-align: center; color: var(--accent-purple); }
+        .capsule-date { font-size: 13px; color: #999; text-align: center; display: block; font-family: var(--font-en); }
+
+        /* === 3. 智汇账本 (Wallet) === */
         .wallet-dashboard { background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); margin-bottom: 30px; overflow: hidden; border: 1px solid rgba(0,0,0,0.02); }
         .wallet-summary { display: flex; justify-content: space-between; margin-bottom: 25px; border-bottom: 1px dashed #eee; padding-bottom: 15px;}
+        .w-item { text-align: center; flex: 1; }
+        .w-label { font-size: 12px; color: #aaa; font-family: var(--font-ui); letter-spacing: 1px; }
         .w-val { font-size: 22px; font-weight: bold; font-family: var(--font-en); margin-top: 5px; }
+        .w-income { color: var(--accent-green); }
+        .w-expense { color: var(--accent-red); }
         
         .chart-container { display: flex; align-items: center; justify-content: space-around; margin-top: 20px;}
-        .donut-chart { width: 120px; height: 120px; border-radius: 50% !important; background: #eee; position: relative; flex-shrink: 0; }
+        /* 强制饼图样式 */
+        .donut-chart { width: 120px; height: 120px; border-radius: 50% !important; background: conic-gradient(#eee 0% 100%); position: relative; flex-shrink: 0; }
         .donut-hole { position: absolute; width: 70px; height: 70px; background: #fff; border-radius: 50% !important; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; font-size: 11px; color: #aaa; flex-direction: column; z-index: 2; }
         .chart-legend { font-size: 13px; color: #666; line-height: 2; margin-left: 20px;}
         
+        .wallet-chat-area { padding-bottom: 20px; }
         .bill-card { background: #fff; padding: 12px 18px; border-radius: 6px; border-left: 4px solid #ccc; display: flex; justify-content: space-between; align-items: center; box-shadow: 1px 2px 8px rgba(0,0,0,0.04); margin-top: 8px; }
+        .bill-tag { background: #f7f7f7; padding: 3px 8px; border-radius: 4px; font-size: 12px; color: #888; margin-right: 10px; }
         .bill-reply { margin-left: 20px; font-size: 13px; color: #666; font-style: italic; border-left: 2px solid #ddd; padding-left: 10px; margin-top: 5px; margin-bottom: 15px; font-family: var(--font-body); }
 
         /* 足迹 */
@@ -372,50 +317,57 @@
         .cal-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 15px; cursor: pointer; position: relative; color: #666; }
         .mood-circle { position: absolute; width: 32px; height: 32px; border-radius: 50%; border: 2px solid; opacity: 0.8; transform: rotate(-10deg); }
 
-        /* === 2. 往事 (History) - 修复布局为瀑布流卡片 === */
-        .history-tabs { display: flex; justify-content: center; margin-bottom: 25px; gap: 30px; }
-        .sub-tab { font-size: 15px; color: #bbb; cursor: pointer; padding-bottom: 5px; border-bottom: 2px solid transparent; font-family: var(--font-body); }
-        .sub-tab.active { color: var(--ink-color); border-color: var(--highlight); font-weight: bold; }
-
-        /* 卡片网格布局 */
-        .masonry-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-            gap: 15px;
-            padding-bottom: 20px;
-        }
-
-        .memory-card-row {
-            background: #fff; border-radius: 8px; overflow: hidden;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-            transition: transform 0.2s; position: relative;
-            cursor: pointer; border: 1px solid rgba(0,0,0,0.03);
-        }
-        .memory-card-row:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
-        
-        .memory-cover-img { width: 100%; height: 110px; object-fit: cover; filter: sepia(0.1); border-bottom: 1px solid #f0f0f0; display: block; }
-        .memory-no-img { height: 80px; background: #fafafa; display: flex; align-items: center; justify-content: center; color: #ddd; font-size: 24px; }
-        .memory-mood-stamp { position: absolute; top: 10px; right: 10px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        .memory-content { padding: 12px; }
-        .memory-meta { font-size: 11px; color: #aaa; margin-bottom: 5px; font-family: var(--font-en); letter-spacing: 1px; }
-        .memory-title { font-size: 15px; font-weight: bold; color: #333; line-height: 1.4; margin-bottom: 6px; }
-        .memory-text { font-size: 13px; color: #666; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        
-        .timeline { border-left: 2px solid #e0e0e0; margin-left: 10px; padding-left: 30px; }
-
         /* 详情 */
         .letter-view { padding-bottom: 80px; }
         .letter-date { text-align: right; font-family: var(--font-en); font-size: 16px; color: #888; margin-bottom: 30px; border-bottom: 1px solid #f0f0f0; padding-bottom: 15px;}
         .letter-content { font-size: 17px; line-height: 2.2; text-align: justify; white-space: pre-wrap; color: #444; }
         .letter-sign { margin-top: 50px; text-align: right; font-family: var(--font-hand); font-size: 24px; color: #555; }
+
+        /* === 设置/登录层 === */
+        #settings-overlay, #login-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #f7f5f0; 
+            background-image: url('https://www.transparenttextures.com/patterns/cream-paper.png');
+            z-index: 1000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: opacity 0.5s ease-in-out;
+        }
+        .hidden { display: none !important; }
+        
+        .settings-box, .login-box { 
+            text-align: center; width: 85%; max-width: 380px; padding: 30px; 
+            border: 2px double rgba(0,0,0,0.1); border-radius: 8px; position: relative;
+            background: rgba(255,255,255,0.95); box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .login-box::before, .settings-box::before { content: '❧'; position: absolute; top: 10px; left: 10px; font-size: 24px; color: #bbb; }
+        .login-box::after, .settings-box::after { content: '❧'; position: absolute; bottom: 10px; right: 10px; font-size: 24px; color: #bbb; transform: rotate(180deg); }
+        
+        .settings-title { font-family: var(--font-hand); font-size: 32px; color: #2c3e50; margin: 0 0 20px 0; }
+        .input-group { margin-bottom: 15px; text-align: left; }
+        .input-label { font-size: 12px; color: #888; margin-bottom: 5px; display: block; font-family: var(--font-ui); }
+        .settings-input, .settings-select { border: 1px solid #ddd; background: #fff; border-radius: 8px; font-size: 16px; padding: 10px; width: 100%; outline: none; font-family: var(--font-body); color: #333; }
+        .row { display: flex; gap: 10px; }
+        .save-btn { background: var(--ink-color); color: #fff; border: none; padding: 12px 40px; border-radius: 50px; font-size: 16px; font-family: var(--font-body); cursor: pointer; width: 100%; margin-top: 10px; }
+        .close-settings-btn { position: absolute; top: 10px; right: 15px; background: none; border: none; font-size: 20px; color: #999; cursor: pointer; }
+
+        .typing { font-size: 12px; color: #aaa; font-style: italic; margin-left: 5px; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 胶囊浮层 */
+        #capsule-date-picker { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #fff; padding: 30px; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.25); z-index: 9999; display: none; flex-direction: column; gap: 18px; border-left: 6px solid var(--accent-purple); width: 85%; max-width: 320px; animation: fadeIn 0.3s; pointer-events: auto; }
+        #capsule-date-picker.show { display: flex; }
+        #capsule-backdrop { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(44, 62, 80, 0.4); z-index: 9998; display: none; backdrop-filter: blur(4px); }
+        #capsule-backdrop.show { display: block; }
+        #capsule-date-input { padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-family: var(--font-ui); font-size: 16px; width: 100%; background: #fff; color: #333; outline: none; transition: border-color 0.2s; cursor: pointer; }
+        #capsule-date-input:focus { border-color: var(--accent-purple); }
+        .capsule-confirm-btn { background: var(--accent-purple); color: white; border: none; padding: 12px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 15px; transition: transform 0.1s; box-shadow: 0 4px 10px rgba(155, 89, 182, 0.3); }
+        #capsule-error-msg { color: #e74c3c; font-size: 12px; text-align: center; margin-top: -5px; display: none; font-weight: bold; }
     </style>
 </head>
 <body>
 
-<!-- 胶囊遮罩层 -->
 <div id="capsule-backdrop" onclick="toggleCapsuleMode()"></div>
 
-<!-- 胶囊日期选择器 -->
 <div id="capsule-date-picker">
     <div style="font-size:18px;color:#6a1b9a;font-weight:bold;text-align:center;font-family:var(--font-body);">📮 寄给未来的信</div>
     <div style="font-size:14px;color:#666;line-height:1.5;">这封信将在哪一天送达？<br><span style="font-size:12px;color:#999;">(在那之前，它将被封存在时间里)</span></div>
@@ -430,22 +382,53 @@
 
 <div id="journal-paper">
     
+    <!-- 统一设置层 -->
+    <div id="settings-overlay" class="hidden">
+        <button class="close-settings-btn" onclick="closeSettings()" id="close-settings-btn">&times;</button>
+        <div class="settings-box">
+            <h1 class="settings-title">设置</h1>
+            
+            <div class="row">
+                <div class="input-group">
+                    <label class="input-label">你的名字</label>
+                    <input type="text" id="set-username" class="settings-input" placeholder="称呼">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">AI 名字</label>
+                    <input type="text" id="set-ainame" class="settings-input" placeholder="如: 树洞">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">模型提供商</label>
+                <select id="model-select" class="settings-select">
+                    <option value="gemini">Google Gemini (推荐)</option>
+                    <option value="deepseek">DeepSeek (文本强)</option>
+                    <option value="zhipu">智谱 AI (全能)</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">API Key</label>
+                <input type="password" id="apikey-input" class="settings-input" placeholder="在此粘贴 Key">
+            </div>
+            
+            <button onclick="saveSettings()" class="save-btn">保存修改</button>
+        </div>
+    </div>
+
+    <!-- 登录层 (首次) -->
     <div id="login-overlay">
         <div class="login-box">
-            <h1 class="login-title">拾 光</h1>
-            <p class="login-subtitle">Letters to yourself.</p>
-            <div>
-                <input type="text" id="username" class="login-input" placeholder="你的名字">
-                <input type="text" id="ainame" class="login-input" placeholder="AI 挚友的名字 (如: 树洞)">
-                <!-- 模型选择 (隐藏式处理，保留扩展性) -->
-                <select id="model-select" class="login-input" style="font-size:14px; color:#555;">
-                    <option value="gemini">Google Gemini (推荐)</option>
-                    <option value="deepseek">DeepSeek</option>
-                    <option value="zhipu">智谱 AI (ChatGLM)</option>
-                </select>
-                <input type="password" id="apikey-input" class="login-input" placeholder="输入 API Key (必填)">
+            <h1 class="settings-title" style="margin-bottom:5px;">拾 光</h1>
+            <p style="color:#999;margin-top:0;margin-bottom:30px;font-family:var(--font-en);">Letters to yourself.</p>
+            <div class="input-group">
+                <input type="text" id="login-username" class="settings-input" placeholder="怎么称呼你？">
             </div>
-            <button onclick="login()" class="start-btn">开启日记本</button>
+            <div class="input-group">
+                <input type="password" id="login-apikey" class="settings-input" placeholder="API Key (选填, 可稍后设置)">
+            </div>
+            <button onclick="login()" class="save-btn">开启日记本</button>
         </div>
     </div>
 
@@ -459,6 +442,7 @@
                 <button class="icon-btn" onclick="document.getElementById('bg-upload').click()" title="更换纸张背景">
                     <i class="fas fa-image"></i>
                 </button>
+                <button class="icon-btn" onclick="openSettings()" title="设置"><i class="fas fa-cog"></i></button>
                 <button class="ambience-btn" onclick="toggleAmbience()">
                     <i class="fas fa-cloud-sun" id="ambience-icon"></i> <span id="ambience-text">晴朗</span>
                 </button>
@@ -504,7 +488,6 @@
                 <span class="sub-tab active" onclick="switchHistoryMode('timeline')" id="sub-timeline">日记</span>
                 <span class="sub-tab" onclick="switchHistoryMode('capsule')" id="sub-capsule">时光胶囊</span>
             </div>
-            <!-- 修复：恢复瀑布流卡片列表 -->
             <div class="masonry-grid" id="history-list"></div>
             <div id="capsule-list" class="hidden"></div>
         </div>
@@ -550,8 +533,8 @@
     let apiKey = localStorage.getItem('sg_apikey') || ""; 
     let userName = localStorage.getItem('sg_username') || "";
     let aiName = localStorage.getItem('sg_ainame') || "拾光";
+    let modelProvider = localStorage.getItem('sg_model_provider') || "gemini";
     let customBg = localStorage.getItem('sg_custom_bg') || "none";
-    let modelProvider = localStorage.getItem('sg_model_provider') || "gemini"; // 默认 Gemini
 
     let context = { history: [], imageData: null };
     let diaries = JSON.parse(localStorage.getItem('sg_full_diaries') || '[]');
@@ -571,6 +554,7 @@
     const capsulePicker = document.getElementById('capsule-date-picker');
     const capsuleBackdrop = document.getElementById('capsule-backdrop');
     const paper = document.getElementById('journal-paper');
+    const settingsOverlay = document.getElementById('settings-overlay');
 
     const quotes = [
         "生活不是等待风暴过去，而是学会在雨中跳舞。", "万物皆有裂痕，那是光照进来的地方。",
@@ -590,29 +574,56 @@
     }
 
     function login() {
-        const uInput = document.getElementById('username');
-        const aInput = document.getElementById('ainame');
-        const kInput = document.getElementById('apikey-input');
-        const mInput = document.getElementById('model-select');
+        const uInput = document.getElementById('login-username');
+        const kInput = document.getElementById('login-apikey');
 
         if (!uInput.value.trim()) return;
         userName = uInput.value.trim();
-        aiName = aInput.value.trim() || "拾光";
         
         if (kInput.value.trim()) {
             apiKey = kInput.value.trim();
             localStorage.setItem('sg_apikey', apiKey);
         }
-        
-        modelProvider = mInput.value;
-        localStorage.setItem('sg_model_provider', modelProvider);
 
         localStorage.setItem('sg_username', userName);
-        localStorage.setItem('sg_ainame', aiName);
         
         const overlay = document.getElementById('login-overlay');
         overlay.style.opacity = 0;
         setTimeout(() => { overlay.style.display = 'none'; updateHeader(); initChat(); }, 800);
+    }
+
+    function openSettings() {
+        document.getElementById('set-username').value = userName;
+        document.getElementById('set-ainame').value = aiName;
+        document.getElementById('model-select').value = modelProvider;
+        document.getElementById('apikey-input').value = apiKey;
+        
+        settingsOverlay.classList.remove('hidden');
+    }
+
+    function closeSettings() {
+        settingsOverlay.classList.add('hidden');
+    }
+
+    function saveSettings() {
+        const uName = document.getElementById('set-username').value.trim();
+        const aName = document.getElementById('set-ainame').value.trim();
+        const mProv = document.getElementById('model-select').value;
+        const key = document.getElementById('apikey-input').value.trim();
+
+        if (uName) userName = uName;
+        if (aName) aiName = aName;
+        modelProvider = mProv;
+        if (key) apiKey = key;
+
+        localStorage.setItem('sg_username', userName);
+        localStorage.setItem('sg_ainame', aiName);
+        localStorage.setItem('sg_model_provider', modelProvider);
+        localStorage.setItem('sg_apikey', apiKey);
+
+        settingsOverlay.classList.add('hidden');
+        updateHeader();
+        addAiMessage(`设置已更新。我是 ${aiName}。`, chatStream);
     }
 
     function updateHeader() {
@@ -636,13 +647,12 @@
         renderHistory(); renderInsights(); updateWalletDashboard();
     }
 
-    // 自定义背景处理
+    // 自定义背景
     bgInput.addEventListener('change', function(e) {
         if (e.target.files && e.target.files[0]) {
             const file = e.target.files[0];
             const reader = new FileReader();
             reader.onload = function(event) {
-                // 简单压缩背景图，防止卡顿
                 compressImage(event.target.result, 1024, 0.6, (compressedData) => {
                     localStorage.setItem('sg_custom_bg', compressedData);
                     paper.style.setProperty('--custom-bg', `url(${compressedData})`);
@@ -746,9 +756,8 @@
     document.getElementById('btn-send').onclick = handleSend;
     userInput.addEventListener('keypress', (e) => { if(e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } });
 
-    // === 通用 API 调用 (OpenAI 兼容格式) ===
     async function callLLM(messages, useVision = false, base64Image = null) {
-        if (!apiKey) return "（请在登录页填写 API Key）";
+        if (!apiKey) return "（请在设置中填写 API Key）";
         
         let url = "";
         let model = "";
@@ -760,19 +769,17 @@
             model = "deepseek-chat";
         } else if (modelProvider === "zhipu") {
             url = "https://open.bigmodel.cn/api/paas/v4/chat/completions";
-            model = "glm-4-flash"; // 或 glm-4v
+            model = "glm-4-flash";
         }
 
         try {
-            // Gemini 专用格式
             if (modelProvider === "gemini") {
                 let geminiParts = [];
-                // 转换历史
                 let geminiContents = messages.map(m => {
                     let role = m.role === 'user' ? 'user' : 'model';
+                    if (m.role === 'system') role = 'user'; 
                     let text = m.content;
-                    // 特殊处理图片
-                    if (useVision && base64Image && m.role === 'user' && text.includes('照片')) {
+                    if (useVision && base64Image && role === 'user' && text.includes('照片')) {
                          return { role: role, parts: [{ text: text }, { inline_data: { mime_type: "image/jpeg", data: base64Image.split(',')[1] } }] };
                     }
                     return { role: role, parts: [{ text: text }] };
@@ -785,21 +792,14 @@
                 });
                 const data = await response.json();
                 return data.candidates[0].content.parts[0].text;
-            } 
-            
-            // OpenAI 兼容格式 (DeepSeek, Zhipu, etc.)
-            else {
+            } else {
                 const response = await fetch(url, {
                     method: 'POST',
                     headers: { 
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${apiKey}`
                     },
-                    body: JSON.stringify({
-                        model: model,
-                        messages: messages,
-                        stream: false
-                    })
+                    body: JSON.stringify({ model: model, messages: messages, stream: false })
                 });
                 const data = await response.json();
                 return data.choices[0].message.content;
@@ -913,7 +913,6 @@
     }
 
     async function askGeminiVision(base64) {
-        // 视觉功能目前主要适配 Gemini
         if (modelProvider !== 'gemini') {
             addAiMessage("（当前模型暂不支持视觉功能，但我收到了你的照片）", chatStream);
             return;
@@ -921,8 +920,7 @@
         
         showTyping(chatStream);
         const systemPrompt = `你叫 ${aiName}，是用户 ${userName} 的挚友。请用温暖、平实的语气评论这张照片。不要太机械。`;
-        // 这里需要构造 Gemini 特有的 vision payload，暂时复用 callLLM 的 gemini 逻辑
-        let messages = [{ role: "user", content: `[图片] ${systemPrompt}` }]; // 占位，实际逻辑在 callLLM
+        let messages = [{ role: "user", content: `[图片] ${systemPrompt}` }];
         
         const reply = await callLLM(messages, true, base64);
         removeTyping();
