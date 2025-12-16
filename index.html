@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI 拾光日记 | 挚友版</title>
+    <link href="https://fonts.googleapis.com/css2?family=Long+Cang&family=Noto+Serif+SC:wght@400;600&family=Caveat:wght@500&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* 纸张色系 */
+            --paper-bg: #fcfbf9;
+            --paper-texture-url: url('https://www.transparenttextures.com/patterns/cream-paper.png');
+            --paper-line: rgba(70, 60, 50, 0.06); 
+            
+            --ink-color: #2c3e50;
+            --highlight: #d35400; /* 邮戳红 */
+            --accent-green: #27ae60;
+            --accent-red: #c0392b;
+            --accent-purple: #8e44ad;
+            
+            /* 用户自定义背景 (默认空) */
+            --custom-bg: none; 
+            
+            /* 字体 */
+            --font-hand: 'Long Cang', cursive; 
+            --font-body: 'Noto Serif SC', serif; 
+            --font-en: 'Caveat', cursive; 
+            --font-ui: 'Nunito', sans-serif;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0; padding: 0;
+            /* 桌面默认背景：深胡桃木色 */
+            background-color: #dcd6ce; 
+            background-image: url('https://www.transparenttextures.com/patterns/wood-pattern.png');
+            height: 100vh; overflow: hidden;
+            display: flex; justify-content: center; align-items: center;
+            font-family: var(--font-body);
+            color: var(--ink-color);
+            user-select: none; 
+        }
+        
+        input, textarea { user-select: auto !important; }
+
+        /* === 核心容器 === */
+        #journal-paper {
+            width: 100%; height: 100%;
+            max-width: 550px; max-height: 95vh;
+            
+            background-color: var(--paper-bg);
+            background-image: 
+                var(--paper-texture-url),
+                linear-gradient(var(--paper-line) 1px, transparent 1px),
+                radial-gradient(circle at center, transparent 50%, rgba(160, 100, 50, 0.03) 100%),
+                linear-gradient(rgba(255,255,255,0.85), rgba(255,255,255,0.85)),
+                var(--custom-bg);
+            
+            background-size: auto, 100% 32px, 100% 100%, cover, cover; 
+            background-position: center;
+            background-attachment: local;
+            
+            border-radius: 20px;
+            box-shadow: 
+                0 2px 5px rgba(0,0,0,0.05),
+                0 20px 50px rgba(0,0,0,0.2),
+                inset 0 0 60px rgba(139, 69, 19, 0.05);
+            
+            position: relative;
+            display: flex; flex-direction: column;
+            transition: filter 0.5s;
+            z-index: 1; overflow: hidden;
+        }
+        
+        @media (max-width: 600px) {
+            body { background: #000; }
+            #journal-paper { max-width: 100%; max-height: 100%; border-radius: 0; height: 100vh; box-shadow: none; }
+            .page { padding: 15px 15px 140px 15px !important; }
+            .footer-dock { width: 100% !important; max-width: 100% !important; padding: 0 10px; bottom: 10px !important; }
+        }
+        
+        #journal-paper.rainy { filter: sepia(0.3) contrast(0.9) brightness(0.9); }
+
+        /* === 顶部导航 === */
+        header {
+            padding: 15px 20px;
+            background: rgba(253, 251, 247, 0.95);
+            border-bottom: 1px dashed rgba(0,0,0,0.1);
+            z-index: 50;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+
+        .header-top {
+            display: flex; justify-content: space-between; align-items: center; width: 100%;
+        }
+
+        .brand h1 { 
+            font-family: var(--font-hand); font-size: 26px; margin: 0; 
+            color: #2c3e50; line-height: 1; 
+        }
+        .brand span { font-family: var(--font-en); font-size: 13px; color: #95a5a6; letter-spacing: 1px;}
+
+        .top-actions { display: flex; gap: 8px; align-items: center; }
+
+        .ambience-btn {
+            background: transparent; border: 2px solid #e0e0e0;
+            padding: 4px 10px; border-radius: 4px; 
+            font-size: 14px; color: #888;
+            cursor: pointer; font-family: var(--font-hand); 
+            display: flex; gap: 5px; align-items: center;
+            transition: all 0.3s; transform: rotate(-2deg);
+        }
+        .ambience-btn:hover { border-color: var(--highlight); color: var(--highlight); transform: rotate(0deg); }
+        .ambience-btn i { font-size: 16px; }
+        .ambience-btn.sunny i { color: #f39c12; }
+        .ambience-btn.rainy { border-color: #3498db; color: #3498db; }
+
+        .icon-btn {
+            background: none; border: none; color: #aaa; font-size: 18px; 
+            cursor: pointer; transition: color 0.2s; padding: 5px;
+        }
+        .icon-btn:hover { color: var(--highlight); }
+
+        .tabs { 
+            display: flex; gap: 20px; justify-content: flex-start; width: 100%;
+            border-top: 1px solid rgba(0,0,0,0.03); padding-top: 8px;
+            overflow-x: auto; scrollbar-width: none;
+        }
+        .tab-btn {
+            background: none; border: none; 
+            font-family: var(--font-body); font-size: 16px; font-weight: 600;
+            color: #bbb; cursor: pointer; padding: 5px 8px; white-space: nowrap;
+            position: relative; transition: color 0.3s;
+        }
+        .tab-btn.active { color: var(--highlight); }
+        .tab-btn.active::after {
+            content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 100%; height: 3px; background: var(--highlight); border-radius: 50%; opacity: 0.3;
+        }
+
+        /* === 页面容器 === */
+        #content-area { flex: 1; position: relative; overflow: hidden; }
+        .page {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            overflow-y: auto; scroll-behavior: smooth;
+            padding: 20px 25px; padding-bottom: 160px; 
+            opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+            line-height: 32px; 
+        }
+        .page.active { opacity: 1; pointer-events: auto; z-index: 10; }
+        .page::-webkit-scrollbar { display: none; }
+
+        /* === 消息样式 === */
+        .stamp-quote {
+            width: 92%; margin: 25px auto 40px auto;
+            padding: 25px 20px;
+            background: #fff;
+            border: 1px solid rgba(0,0,0,0.05); transform: rotate(0.5deg);
+            box-shadow: 2px 4px 15px rgba(0,0,0,0.03); border-radius: 4px;
+            font-size: 15px; line-height: 2; color: #555;
+            position: relative; font-family: var(--font-body); text-align: center;
+        }
+        .stamp-quote::before {
+            content: 'DAILY QUOTE'; position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+            background: var(--paper-bg); padding: 0 10px; font-size: 11px; color: #aaa; font-family: var(--font-en);
+            letter-spacing: 2px;
+        }
+
+        .flashback-card {
+            width: 95%; margin: 10px auto 30px auto;
+            background: #fff; padding: 20px; border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border-left: 4px solid #34495e; position: relative;
+            transform: rotate(-0.5deg); animation: fadeIn 0.8s ease;
+        }
+        .flashback-tag { position: absolute; top: 12px; right: 15px; background: #f0f0f0; color: #34495e; padding: 2px 8px; font-size: 11px; border-radius: 4px; font-family: var(--font-ui); }
+        .flashback-content { font-size: 15px; color: #555; line-height: 1.8; font-style: italic; font-family: var(--font-body); }
+        .flashback-date { font-size: 13px; color: #999; margin-bottom: 8px; font-weight: bold; font-family: var(--font-en); }
+
+        .msg-group { margin-bottom: 25px; clear: both; animation: fadeIn 0.5s ease; }
+        .msg-ai { color: #2c3e50; font-size: 16px; margin-right: 15px; line-height: 32px; text-align: justify; font-weight: 500; }
+        .ai-name { font-size: 12px; color: var(--highlight); font-weight: bold; margin-bottom: 0px; font-family: var(--font-ui); text-transform: uppercase; letter-spacing: 1px; }
+
+        .msg-user {
+            float: right; clear: both;
+            background: #fffbe0; color: #333; padding: 12px 20px;
+            border-radius: 18px 18px 2px 18px; 
+            box-shadow: 2px 4px 10px rgba(0,0,0,0.08);
+            max-width: 85%; margin-top: 5px; transform: rotate(-0.5deg);
+            font-family: var(--font-hand); font-size: 18px; line-height: 1.6;
+        }
+        
+        .msg-capsule {
+            float: right; clear: both;
+            background: #fbf5fc; color: #6a1b9a; padding: 15px 20px;
+            border-radius: 18px 18px 2px 18px; box-shadow: 2px 4px 12px rgba(155, 89, 182, 0.15);
+            max-width: 85%; margin-top: 5px; transform: rotate(0.5deg);
+            font-family: var(--font-body); font-size: 15px; line-height: 1.6;
+            border: 1px solid rgba(155, 89, 182, 0.2);
+        }
+
+        .polaroid {
+            float: right; clear: both;
+            background: #fff; padding: 10px 10px 35px 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transform: rotate(1.5deg); margin: 15px 0; border-radius: 2px;
+        }
+        .polaroid img { display: block; max-width: 200px; max-height: 200px; object-fit: cover; filter: sepia(0.15); }
+
+        /* === 底部功能坞 === */
+        .footer-dock {
+            position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+            width: 90%; max-width: 500px;
+            display: flex; flex-direction: column; gap: 12px;
+            z-index: 100; pointer-events: none;
+        }
+
+        .seal-btn-wrapper {
+            height: 0; opacity: 0; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden; display: flex; justify-content: center; margin-bottom: 0; 
+            pointer-events: auto;
+        }
+        .seal-btn-wrapper.show { height: 50px; margin-bottom: 12px; opacity: 1; }
+
+        .seal-btn {
+            background: var(--highlight); color: #fff;
+            border: none; padding: 10px 25px; border-radius: 50px;
+            font-family: var(--font-body); font-size: 15px; cursor: pointer;
+            box-shadow: 0 4px 15px rgba(211, 84, 0, 0.3);
+            display: flex; align-items: center; gap: 8px; white-space: nowrap;
+            letter-spacing: 1px; font-weight: bold;
+        }
+
+        .input-bar {
+            background: #fff; border-radius: 30px;
+            padding: 8px 8px 8px 20px;
+            display: flex; align-items: center; gap: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border: 1px solid rgba(0,0,0,0.05);
+            pointer-events: auto; transition: all 0.3s;
+        }
+        .input-bar.capsule-mode {
+            border: 2px solid var(--accent-purple);
+            box-shadow: 0 10px 30px rgba(155, 89, 182, 0.15);
+        }
+        
+        textarea {
+            flex: 1; border: none; background: transparent; outline: none;
+            resize: none; height: 24px; max-height: 80px;
+            font-family: var(--font-body); font-size: 16px; padding: 2px 0; color: #444;
+            min-width: 20px; 
+        }
+        
+        /* 强制图标不换行，不被压缩 */
+        .tools { 
+            display: flex; gap: 8px; align-items: center; 
+            flex-shrink: 0; /* 关键：禁止缩小 */
+            min-width: fit-content; 
+            margin-left: 5px;
+        }
+        .tool-btn {
+            width: 40px; height: 40px; border-radius: 50%; border: none;
+            background: #f7f7f7; color: #888; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s; font-size: 16px; 
+            flex-shrink: 0; /* 禁止缩小 */
+        }
+        .tool-btn:hover { background: #eee; color: #333; }
+        .tool-btn.active { background: var(--accent-purple); color: #fff; }
+        .send-btn { background: var(--ink-color); color: #fff; font-size: 14px;}
+        
+        /* === 登录遮罩 === */
+        #login-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #f7f5f0; 
+            background-image: url('https://www.transparenttextures.com/patterns/cream-paper.png');
+            z-index: 1000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: opacity 0.8s ease-in-out;
+        }
+        .login-box { 
+            text-align: center; width: 80%; max-width: 380px; padding: 40px; 
+            border: 2px double rgba(0,0,0,0.1); border-radius: 4px; position: relative;
+        }
+        .login-box::before, .login-box::after { content: '❧'; position: absolute; font-size: 24px; color: #bbb; }
+        .login-box::before { top: 10px; left: 10px; }
+        .login-box::after { bottom: 10px; right: 10px; transform: rotate(180deg); }
+        
+        .login-input {
+            border: none; border-bottom: 1px solid #999; background: transparent;
+            font-size: 18px; padding: 8px; text-align: center; outline: none;
+            font-family: var(--font-body); width: 100%; margin-bottom: 25px;
+            color: #333; transition: border-color 0.3s;
+        }
+        .login-input::placeholder { color: #ccc; font-style: italic; }
+        .login-input:focus { border-color: var(--highlight); }
+        .start-btn {
+            background: var(--ink-color); color: #fff; border: none; 
+            padding: 12px 40px; border-radius: 50px; font-size: 16px; 
+            font-family: var(--font-body); cursor: pointer; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15); margin-top: 10px;
+            transition: transform 0.2s;
+        }
+
+        /* === 其他辅助样式 === */
+        .hidden { display: none; }
+        .typing { font-size: 12px; color: #aaa; font-style: italic; margin-left: 5px; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* === 胶囊输入浮层 === */
+        #capsule-date-picker {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: #fff; padding: 30px; border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25); z-index: 9999;
+            display: none; flex-direction: column; gap: 18px; border-left: 6px solid var(--accent-purple);
+            width: 85%; max-width: 320px; animation: fadeIn 0.3s;
+            pointer-events: auto;
+        }
+        #capsule-date-picker.show { display: flex; }
+        #capsule-backdrop {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(44, 62, 80, 0.4); z-index: 9998;
+            display: none; backdrop-filter: blur(4px);
+        }
+        #capsule-backdrop.show { display: block; }
+        
+        #capsule-date-input { 
+            padding: 12px; border: 1px solid #ccc; border-radius: 8px; 
+            font-family: var(--font-ui); font-size: 16px; width: 100%; 
+            background: #fff; color: #333; outline: none;
+            transition: border-color 0.2s; cursor: pointer;
+        }
+        #capsule-date-input:focus { border-color: var(--accent-purple); }
+        
+        .capsule-confirm-btn { 
+            background: var(--accent-purple); color: white; border: none; 
+            padding: 12px; border-radius: 25px; font-weight: bold; 
+            cursor: pointer; font-size: 15px; transition: transform 0.1s;
+            box-shadow: 0 4px 10px rgba(155, 89, 182, 0.3);
+        }
+        .capsule-confirm-btn:active { transform: scale(0.95); }
+        #capsule-error-msg {
+            color: #e74c3c; font-size: 12px; text-align: center; 
+            margin-top: -5px; display: none; font-weight: bold;
+        }
+
+        /* 账本样式 */
+        .wallet-dashboard { background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); margin-bottom: 30px; overflow: hidden; border: 1px solid rgba(0,0,0,0.02); }
+        .wallet-summary { display: flex; justify-content: space-between; margin-bottom: 25px; border-bottom: 1px dashed #eee; padding-bottom: 15px;}
+        .w-val { font-size: 22px; font-weight: bold; font-family: var(--font-en); margin-top: 5px; }
+        
+        .chart-container { display: flex; align-items: center; justify-content: space-around; margin-top: 20px;}
+        .donut-chart { width: 120px; height: 120px; border-radius: 50% !important; background: #eee; position: relative; flex-shrink: 0; }
+        .donut-hole { position: absolute; width: 70px; height: 70px; background: #fff; border-radius: 50% !important; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; font-size: 11px; color: #aaa; flex-direction: column; z-index: 2; }
+        .chart-legend { font-size: 13px; color: #666; line-height: 2; margin-left: 20px;}
+        
+        .bill-card { background: #fff; padding: 12px 18px; border-radius: 6px; border-left: 4px solid #ccc; display: flex; justify-content: space-between; align-items: center; box-shadow: 1px 2px 8px rgba(0,0,0,0.04); margin-top: 8px; }
+        .bill-reply { margin-left: 20px; font-size: 13px; color: #666; font-style: italic; border-left: 2px solid #ddd; padding-left: 10px; margin-top: 5px; margin-bottom: 15px; font-family: var(--font-body); }
+
+        /* 足迹 */
+        .stats-row { display: flex; gap: 15px; flex-wrap: wrap; }
+        .ink-bottle { flex: 1; min-width: 90px; background: #fff; padding: 20px 15px; border-radius: 12px; text-align: center; box-shadow: 1px 3px 8px rgba(0,0,0,0.05); }
+        .ink-blob { width: 45px; height: 45px; margin: 0 auto 12px; border-radius: 50% 50% 50% 5px; transform: rotate(45deg); box-shadow: inset -2px -2px 5px rgba(0,0,0,0.1); }
+        .ink-val { font-size: 22px; font-weight: bold; font-family: var(--font-en); }
+        .ink-label { font-size: 13px; color: #999; margin-top: 5px; }
+        .calendar-sketch { background: #fff; padding: 25px; border-radius: 6px; box-shadow: 2px 4px 15px rgba(0,0,0,0.05); font-family: var(--font-en); margin-bottom: 35px; position: relative; }
+        .calendar-sketch::before { content: ''; position: absolute; top: -10px; left: 20px; right: 20px; height: 10px; background: repeating-linear-gradient(90deg, transparent, transparent 15px, #333 15px, #333 18px); opacity: 0.2; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; text-align: center; }
+        .cal-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 15px; cursor: pointer; position: relative; color: #666; }
+        .mood-circle { position: absolute; width: 32px; height: 32px; border-radius: 50%; border: 2px solid; opacity: 0.8; transform: rotate(-10deg); }
+
+        /* === 2. 往事 (History) - 修复布局为瀑布流卡片 === */
+        .history-tabs { display: flex; justify-content: center; margin-bottom: 25px; gap: 30px; }
+        .sub-tab { font-size: 15px; color: #bbb; cursor: pointer; padding-bottom: 5px; border-bottom: 2px solid transparent; font-family: var(--font-body); }
+        .sub-tab.active { color: var(--ink-color); border-color: var(--highlight); font-weight: bold; }
+
+        /* 卡片网格布局 */
+        .masonry-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            padding-bottom: 20px;
+        }
+
+        .memory-card-row {
+            background: #fff; border-radius: 8px; overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            transition: transform 0.2s; position: relative;
+            cursor: pointer; border: 1px solid rgba(0,0,0,0.03);
+        }
+        .memory-card-row:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+        
+        .memory-cover-img { width: 100%; height: 110px; object-fit: cover; filter: sepia(0.1); border-bottom: 1px solid #f0f0f0; display: block; }
+        .memory-no-img { height: 80px; background: #fafafa; display: flex; align-items: center; justify-content: center; color: #ddd; font-size: 24px; }
+        .memory-mood-stamp { position: absolute; top: 10px; right: 10px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .memory-content { padding: 12px; }
+        .memory-meta { font-size: 11px; color: #aaa; margin-bottom: 5px; font-family: var(--font-en); letter-spacing: 1px; }
+        .memory-title { font-size: 15px; font-weight: bold; color: #333; line-height: 1.4; margin-bottom: 6px; }
+        .memory-text { font-size: 13px; color: #666; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        
+        .timeline { border-left: 2px solid #e0e0e0; margin-left: 10px; padding-left: 30px; }
+
+        /* 详情 */
+        .letter-view { padding-bottom: 80px; }
+        .letter-date { text-align: right; font-family: var(--font-en); font-size: 16px; color: #888; margin-bottom: 30px; border-bottom: 1px solid #f0f0f0; padding-bottom: 15px;}
+        .letter-content { font-size: 17px; line-height: 2.2; text-align: justify; white-space: pre-wrap; color: #444; }
+        .letter-sign { margin-top: 50px; text-align: right; font-family: var(--font-hand); font-size: 24px; color: #555; }
+    </style>
+</head>
+<body>
+
+<!-- 胶囊遮罩层 -->
+<div id="capsule-backdrop" onclick="toggleCapsuleMode()"></div>
+
+<!-- 胶囊日期选择器 -->
+<div id="capsule-date-picker">
+    <div style="font-size:18px;color:#6a1b9a;font-weight:bold;text-align:center;font-family:var(--font-body);">📮 寄给未来的信</div>
+    <div style="font-size:14px;color:#666;line-height:1.5;">这封信将在哪一天送达？<br><span style="font-size:12px;color:#999;">(在那之前，它将被封存在时间里)</span></div>
+    <input type="date" id="capsule-date-input">
+    <div id="capsule-error-msg">请选择开启日期</div>
+    <button onclick="confirmCapsule()" class="capsule-confirm-btn">埋下胶囊</button>
+    <button onclick="toggleCapsuleMode()" style="background:none;border:none;color:#999;font-size:13px;cursor:pointer;margin-top:5px;text-decoration:underline;">我再想想</button>
+</div>
+
+<!-- 隐藏的文件输入 -->
+<input type="file" id="bg-upload" accept="image/*" class="hidden">
+
+<div id="journal-paper">
+    
+    <div id="login-overlay">
+        <div class="login-box">
+            <h1 class="login-title">拾 光</h1>
+            <p class="login-subtitle">Letters to yourself.</p>
+            <div>
+                <input type="text" id="username" class="login-input" placeholder="你的名字">
+                <input type="text" id="ainame" class="login-input" placeholder="AI 挚友的名字 (如: 树洞)">
+                <!-- 模型选择 (隐藏式处理，保留扩展性) -->
+                <select id="model-select" class="login-input" style="font-size:14px; color:#555;">
+                    <option value="gemini">Google Gemini (推荐)</option>
+                    <option value="deepseek">DeepSeek</option>
+                    <option value="zhipu">智谱 AI (ChatGLM)</option>
+                </select>
+                <input type="password" id="apikey-input" class="login-input" placeholder="输入 API Key (必填)">
+            </div>
+            <button onclick="login()" class="start-btn">开启日记本</button>
+        </div>
+    </div>
+
+    <header>
+        <div class="header-top">
+            <div class="brand">
+                <h1 id="header-title">拾光日记</h1>
+                <span id="header-subtitle">Dear Diary</span>
+            </div>
+            <div class="top-actions">
+                <button class="icon-btn" onclick="document.getElementById('bg-upload').click()" title="更换纸张背景">
+                    <i class="fas fa-image"></i>
+                </button>
+                <button class="ambience-btn" onclick="toggleAmbience()">
+                    <i class="fas fa-cloud-sun" id="ambience-icon"></i> <span id="ambience-text">晴朗</span>
+                </button>
+            </div>
+        </div>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('chat')" id="tab-chat">写信</button>
+            <button class="tab-btn" onclick="switchTab('wallet')" id="tab-wallet">账本</button>
+            <button class="tab-btn" onclick="switchTab('history')" id="tab-history">往事</button>
+            <button class="tab-btn" onclick="switchTab('insights')" id="tab-insights">足迹</button>
+        </div>
+    </header>
+
+    <div id="content-area">
+        
+        <div id="page-chat" class="page active">
+            <div class="stamp-quote" id="daily-quote">Loading...</div>
+            <div id="chat-stream"></div>
+        </div>
+
+        <div id="page-wallet" class="page">
+            <div class="wallet-dashboard">
+                <div class="wallet-summary">
+                    <div class="w-item"><div class="w-label">本月收入</div><div class="w-val w-income" id="w-income">+0.00</div></div>
+                    <div class="w-item"><div class="w-label">本月支出</div><div class="w-val w-expense" id="w-expense">-0.00</div></div>
+                    <div class="w-item"><div class="w-label">结余</div><div class="w-val" id="w-balance">0.00</div></div>
+                </div>
+                <div class="chart-container">
+                    <div class="donut-chart" id="category-chart"><div class="donut-hole"><span style="font-size:12px;margin-top:2px;">支出</span></div></div>
+                    <div class="chart-legend" id="chart-legend">暂无数据</div>
+                </div>
+            </div>
+            <div id="wallet-chat-stream" class="wallet-chat-area">
+                <div class="msg-group">
+                    <div class="ai-name" id="wallet-ai-name">管家</div>
+                    <div class="msg-ai">这里是记账专区。你可以直接跟我说“午饭 30，奶茶 18”，我来帮你算账。💰</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-history" class="page">
+            <div class="history-tabs">
+                <span class="sub-tab active" onclick="switchHistoryMode('timeline')" id="sub-timeline">日记</span>
+                <span class="sub-tab" onclick="switchHistoryMode('capsule')" id="sub-capsule">时光胶囊</span>
+            </div>
+            <!-- 修复：恢复瀑布流卡片列表 -->
+            <div class="masonry-grid" id="history-list"></div>
+            <div id="capsule-list" class="hidden"></div>
+        </div>
+
+        <div id="page-insights" class="page">
+            <div style="margin-bottom: 20px; font-weight:bold; color:#2c3e50;">心情日历</div>
+            <div class="calendar-sketch">
+                <div class="cal-header" id="cal-header"></div>
+                <div class="cal-grid" id="cal-grid"></div>
+            </div>
+            <div style="margin-bottom: 20px; font-weight:bold; color:#2c3e50;">情绪墨水瓶</div>
+            <div class="stats-row" id="mood-stats"></div>
+        </div>
+
+        <div id="page-detail" class="page">
+            <button onclick="switchTab('history')" style="margin-bottom:20px; border:none; background:none; cursor:pointer; color:#999;"><i class="fas fa-arrow-left"></i> 返回</button>
+            <div id="detail-content" class="letter-view"></div>
+        </div>
+
+    </div>
+
+    <div class="footer-dock" id="footer-dock">
+        <div class="seal-btn-wrapper" id="seal-wrapper">
+            <button class="seal-btn" onclick="finishChat()">
+                <i class="fas fa-stamp"></i> 封存今日记忆
+            </button>
+        </div>
+
+        <div class="input-bar" id="main-input-bar">
+            <textarea id="user-input" placeholder="写点什么..." rows="1"></textarea>
+            <div class="tools">
+                <input type="file" id="img-upload" accept="image/*" class="hidden">
+                <button class="tool-btn" id="btn-capsule" onclick="toggleCapsuleMode()" title="写时光胶囊"><i class="fas fa-hourglass-half"></i></button>
+                <button class="tool-btn" id="btn-img" onclick="document.getElementById('img-upload').click()"><i class="far fa-image"></i></button>
+                <button class="tool-btn send-btn" id="btn-send"><i class="fas fa-pen-nib"></i></button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let apiKey = localStorage.getItem('sg_apikey') || ""; 
+    let userName = localStorage.getItem('sg_username') || "";
+    let aiName = localStorage.getItem('sg_ainame') || "拾光";
+    let customBg = localStorage.getItem('sg_custom_bg') || "none";
+    let modelProvider = localStorage.getItem('sg_model_provider') || "gemini"; // 默认 Gemini
+
+    let context = { history: [], imageData: null };
+    let diaries = JSON.parse(localStorage.getItem('sg_full_diaries') || '[]');
+    let transactions = JSON.parse(localStorage.getItem('sg_transactions') || '[]');
+    let capsules = JSON.parse(localStorage.getItem('sg_capsules') || '[]');
+    let currentTab = 'chat';
+    let isRainy = false;
+    let isCapsuleMode = false;
+    let capsuleContent = "";
+
+    const chatStream = document.getElementById('chat-stream');
+    const walletStream = document.getElementById('wallet-chat-stream');
+    const userInput = document.getElementById('user-input');
+    const imgInput = document.getElementById('img-upload');
+    const bgInput = document.getElementById('bg-upload');
+    const sealWrapper = document.getElementById('seal-wrapper');
+    const capsulePicker = document.getElementById('capsule-date-picker');
+    const capsuleBackdrop = document.getElementById('capsule-backdrop');
+    const paper = document.getElementById('journal-paper');
+
+    const quotes = [
+        "生活不是等待风暴过去，而是学会在雨中跳舞。", "万物皆有裂痕，那是光照进来的地方。",
+        "温柔的晚风，一定会吹散许多不愉快。", "凡是过往，皆为序章。",
+        "保持热爱，奔赴山海。", "允许自己偶尔脆弱，也是一种勇敢。",
+        "慢一点也没关系，日子总会变好的。"
+    ];
+
+    if (customBg && customBg !== "none") {
+        paper.style.setProperty('--custom-bg', `url(${customBg})`);
+    }
+
+    if (userName) {
+        document.getElementById('login-overlay').style.display = 'none';
+        updateHeader();
+        initChat();
+    }
+
+    function login() {
+        const uInput = document.getElementById('username');
+        const aInput = document.getElementById('ainame');
+        const kInput = document.getElementById('apikey-input');
+        const mInput = document.getElementById('model-select');
+
+        if (!uInput.value.trim()) return;
+        userName = uInput.value.trim();
+        aiName = aInput.value.trim() || "拾光";
+        
+        if (kInput.value.trim()) {
+            apiKey = kInput.value.trim();
+            localStorage.setItem('sg_apikey', apiKey);
+        }
+        
+        modelProvider = mInput.value;
+        localStorage.setItem('sg_model_provider', modelProvider);
+
+        localStorage.setItem('sg_username', userName);
+        localStorage.setItem('sg_ainame', aiName);
+        
+        const overlay = document.getElementById('login-overlay');
+        overlay.style.opacity = 0;
+        setTimeout(() => { overlay.style.display = 'none'; updateHeader(); initChat(); }, 800);
+    }
+
+    function updateHeader() {
+        document.getElementById('header-title').innerText = `${userName} & ${aiName}`;
+        document.getElementById('wallet-ai-name').innerText = aiName + "·管家";
+    }
+
+    function initChat() {
+        chatStream.innerHTML = '';
+        context = { history: [], imageData: null };
+        sealWrapper.classList.remove('show');
+        document.getElementById('daily-quote').innerText = quotes[Math.floor(Math.random() * quotes.length)];
+        checkFlashback();
+
+        const hour = new Date().getHours();
+        let greeting = `${userName}，今天过得怎么样？`;
+        if (hour > 22) greeting = `这么晚了，${userName}，是不是有什么心事？`;
+        else if (hour < 9) greeting = `早安 ${userName}，新的一天开始了。`;
+        
+        addAiMessage(greeting, chatStream);
+        renderHistory(); renderInsights(); updateWalletDashboard();
+    }
+
+    // 自定义背景处理
+    bgInput.addEventListener('change', function(e) {
+        if (e.target.files && e.target.files[0]) {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                // 简单压缩背景图，防止卡顿
+                compressImage(event.target.result, 1024, 0.6, (compressedData) => {
+                    localStorage.setItem('sg_custom_bg', compressedData);
+                    paper.style.setProperty('--custom-bg', `url(${compressedData})`);
+                    addAiMessage("纸张样式已更换，喜欢吗？", chatStream);
+                });
+            }
+            reader.readAsDataURL(file);
+        }
+        this.value = '';
+    });
+
+    function checkFlashback() {
+        const now = new Date();
+        const curMonth = now.getMonth();
+        const curDay = now.getDate();
+        const memories = diaries.filter(d => {
+            const date = new Date(d.id);
+            return date.getMonth() === curMonth && date.getDate() === curDay && date.getFullYear() !== now.getFullYear();
+        });
+        if (memories.length > 0) {
+            const past = memories[0];
+            const div = document.createElement('div');
+            div.className = 'flashback-card';
+            div.innerHTML = `<div class="flashback-tag">那年今日</div><div class="flashback-date">${past.date}</div><div class="flashback-content">“${past.content.substring(0, 50)}...”</div>`;
+            chatStream.appendChild(div);
+            setTimeout(() => { addAiMessage(`嘿，还记得去年的今天吗？那时候的你写下了这段话。`, chatStream); }, 1000);
+        }
+    }
+
+    function toggleAmbience() {
+        isRainy = !isRainy;
+        const paper = document.getElementById('journal-paper');
+        const btnText = document.getElementById('ambience-text');
+        const btnIcon = document.getElementById('ambience-icon');
+        if(isRainy) { paper.classList.add('rainy'); btnText.innerText = "雨天"; btnIcon.className = "fas fa-cloud-rain"; } 
+        else { paper.classList.remove('rainy'); btnText.innerText = "晴朗"; btnIcon.className = "fas fa-cloud-sun"; }
+    }
+
+    function toggleCapsuleMode() {
+        isCapsuleMode = !isCapsuleMode;
+        const inputBar = document.getElementById('main-input-bar');
+        const btn = document.getElementById('btn-capsule');
+        if (isCapsuleMode) {
+            inputBar.classList.add('capsule-mode');
+            btn.classList.add('active');
+            userInput.placeholder = "写给未来的信...";
+        } else {
+            inputBar.classList.remove('capsule-mode');
+            btn.classList.remove('active');
+            userInput.placeholder = "写点什么...";
+            capsulePicker.classList.remove('show');
+            capsuleBackdrop.classList.remove('show');
+            document.getElementById('capsule-error-msg').style.display = 'none';
+        }
+    }
+
+    function handleSend() {
+        const text = userInput.value.trim();
+        if (!text) return;
+        
+        if (currentTab === 'chat') {
+            if (isCapsuleMode) {
+                capsuleContent = text;
+                capsulePicker.classList.add('show');
+                capsuleBackdrop.classList.add('show');
+            } else {
+                addUserMessage(text, chatStream);
+                context.history.push({ role: "user", parts: [{ text: text }] });
+                if (context.history.length >= 2) sealWrapper.classList.add('show');
+                askGeminiChat();
+            }
+        } else if (currentTab === 'wallet') {
+            addUserMessage(text, walletStream);
+            processTransaction(text);
+        }
+        userInput.value = ''; userInput.style.height = 'auto';
+    }
+
+    function confirmCapsule() {
+        const dateInput = document.getElementById('capsule-date-input');
+        const errDiv = document.getElementById('capsule-error-msg');
+        const dateVal = dateInput.value;
+        if (!dateVal) { errDiv.innerText = "请选择开启日期"; errDiv.style.display = "block"; return; }
+        const openDate = new Date(dateVal).getTime();
+        const now = Date.now();
+        if (openDate <= now) { errDiv.innerText = "必须选择未来的日期"; errDiv.style.display = "block"; return; }
+        errDiv.style.display = "none";
+        const capsule = { id: now, createDate: new Date().toLocaleDateString(), openDateStr: dateVal, openTimestamp: openDate, content: capsuleContent, status: 'locked' };
+        capsules.push(capsule);
+        localStorage.setItem('sg_capsules', JSON.stringify(capsules));
+        const div = document.createElement('div');
+        div.className = 'msg-capsule';
+        div.innerHTML = `⏳ <strong>时光胶囊已埋下</strong><br>开启时间：${dateVal}<br>“${capsuleContent}”`;
+        chatStream.appendChild(div);
+        const pageChat = document.getElementById('page-chat');
+        pageChat.scrollTop = pageChat.scrollHeight;
+        addAiMessage(`我会替你保管好这封信，直到 ${dateVal} 那天。`, chatStream);
+        toggleCapsuleMode();
+    }
+
+    document.getElementById('btn-send').onclick = handleSend;
+    userInput.addEventListener('keypress', (e) => { if(e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } });
+
+    // === 通用 API 调用 (OpenAI 兼容格式) ===
+    async function callLLM(messages, useVision = false, base64Image = null) {
+        if (!apiKey) return "（请在登录页填写 API Key）";
+        
+        let url = "";
+        let model = "";
+        
+        if (modelProvider === "gemini") {
+            url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+        } else if (modelProvider === "deepseek") {
+            url = "https://api.deepseek.com/chat/completions";
+            model = "deepseek-chat";
+        } else if (modelProvider === "zhipu") {
+            url = "https://open.bigmodel.cn/api/paas/v4/chat/completions";
+            model = "glm-4-flash"; // 或 glm-4v
+        }
+
+        try {
+            // Gemini 专用格式
+            if (modelProvider === "gemini") {
+                let geminiParts = [];
+                // 转换历史
+                let geminiContents = messages.map(m => {
+                    let role = m.role === 'user' ? 'user' : 'model';
+                    let text = m.content;
+                    // 特殊处理图片
+                    if (useVision && base64Image && m.role === 'user' && text.includes('照片')) {
+                         return { role: role, parts: [{ text: text }, { inline_data: { mime_type: "image/jpeg", data: base64Image.split(',')[1] } }] };
+                    }
+                    return { role: role, parts: [{ text: text }] };
+                });
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: geminiContents })
+                });
+                const data = await response.json();
+                return data.candidates[0].content.parts[0].text;
+            } 
+            
+            // OpenAI 兼容格式 (DeepSeek, Zhipu, etc.)
+            else {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: model,
+                        messages: messages,
+                        stream: false
+                    })
+                });
+                const data = await response.json();
+                return data.choices[0].message.content;
+            }
+        } catch (e) { console.error(e); return "（连接中断，请检查 Key 或网络）"; }
+    }
+
+    async function askGeminiChat() {
+        showTyping(chatStream);
+        const systemPrompt = `你叫 ${aiName}，是用户 ${userName} 的女性挚友（20-30岁）。
+        风格要求：
+        1. **稳重平和**：语气成熟、内敛、真诚。不要用“呀”、“呢”、“哦”等语气助词。
+        2. **纯文字**：绝对不要使用任何 Emoji。
+        3. **标点美学**：多用逗号、句号。善用省略号（……）表示倾听或思考，用破折号（——）表示补充。少用感叹号，保持情绪平稳。
+        4. **拒绝说教/客服腔**：不要说“我理解”、“抱抱”、“亲爱的”。像成年人一样平等交流。
+        5. **回复长度**：30-80字。不要太短，要让对话有实质内容。
+        6. **内容**：多接话，多共情，少提问。`;
+        
+        let messages = [
+            { role: "system", content: systemPrompt },
+            ...context.history.map(h => ({ role: h.role === 'model' ? 'assistant' : 'user', content: h.parts[0].text }))
+        ];
+        
+        const reply = await callLLM(messages);
+        removeTyping();
+        addAiMessage(reply, chatStream);
+        context.history.push({ role: "model", parts: [{ text: reply }] });
+    }
+
+    async function finishChat() {
+        sealWrapper.classList.remove('show');
+        addAiMessage("收到。正在整理今天的记录……", chatStream);
+        const prompt = `请根据对话历史，以“${aiName}”的第一人称视角（我），写一篇关于 ${userName} 的观察日记。
+        核心原则：
+        1. **严禁脑补**：只记录用户明确说出的事。绝不编造用户未提到的细节（如天气、具体动作等）。如果信息少，就侧重描写当下的心情陪伴。
+        2. **风格**：平实、真诚、温暖。使用省略号和破折号增加呼吸感。拒绝华丽辞藻（如“时光的缝隙”），保持平实真诚。
+        3. **视角**：我是你的朋友，我在静静看着你。
+        4. **结语**：最后附带一句温暖、务实的叮嘱。
+        【重要】必须只返回 JSON，不要 Markdown 标记。格式：
+        {
+            "title": "日记标题",
+            "content": "日记正文",
+            "mood": "happy/sad/calm/angry"
+        }`;
+        
+        let messages = [
+            ...context.history.map(h => ({ role: h.role === 'model' ? 'assistant' : 'user', content: h.parts[0].text })),
+            { role: "user", content: prompt }
+        ];
+
+        try {
+            let text = await callLLM(messages);
+            text = text.replace(/```json/g, '').replace(/```/g, '').trim();
+            saveDiary(JSON.parse(text));
+        } catch (e) { saveDiary({ title: "今日随笔", content: "今天聊了很多……虽然世界有点吵，但这里很安静。", mood: "calm" }); }
+    }
+
+    function saveDiary(data) {
+        const now = new Date();
+        const entry = {
+            id: Date.now(),
+            date: now.toLocaleDateString(),
+            year: now.getFullYear(), month: now.getMonth(), day: now.getDate(),
+            title: data.title, content: data.content, mood: data.mood,
+            image: context.imageData
+        };
+        diaries.unshift(entry);
+        localStorage.setItem('sg_full_diaries', JSON.stringify(diaries));
+        addAiMessage("日记已保存。可前往「往事」查看。", chatStream);
+        renderHistory(); renderInsights();
+    }
+
+    async function processTransaction(text) {
+        showTyping(walletStream);
+        const prompt = `用户输入："${text}"。请提取所有记账信息。
+        用户可能一次说多笔。请返回 JSON：
+        {
+            "items": [{"type": "out"(支出)/"in"(收入), "item": "物品名", "amount": 数字, "category": "类别"}],
+            "reply": "一句温暖、稳重的简短回应。风格参考：情绪稳定的成年挚友。原则：1.绝对正面：支出给予宽慰（如'物有所值'），收入给予肯定（如'辛苦了，这是你应得的回报。'）。2.拒绝吐槽。3.纯文字，无Emoji。4.长度10-20字。"
+        }
+        如果不包含记账信息，返回 {"type": "chat", "reply": "正常回复"}`;
+        
+        let messages = [{ role: "user", content: prompt }];
+        
+        try {
+            let replyText = await callLLM(messages);
+            replyText = replyText.replace(/```json/g, '').replace(/```/g, '').trim();
+            const data = JSON.parse(replyText);
+            removeTyping();
+            if (data.type === 'chat') {
+                addAiMessage(data.reply, walletStream);
+            } else {
+                if (data.items && data.items.length > 0) {
+                    let html = '';
+                    data.items.forEach(item => {
+                        const bill = { id: Date.now() + Math.random(), date: new Date().toLocaleDateString(), item: item.item, amount: item.amount, type: item.type, category: item.category };
+                        transactions.unshift(bill);
+                        const color = item.type === 'in' ? 'var(--accent-green)' : 'var(--accent-red)';
+                        const sign = item.type === 'in' ? '+' : '-';
+                        html += `<div class="bill-card" style="border-left-color:${color}"><div><span class="bill-tag">${item.category}</span> ${item.item}</div><div style="font-weight:bold; color:${color}">${sign} ${item.amount}</div></div>`;
+                    });
+                    localStorage.setItem('sg_transactions', JSON.stringify(transactions));
+                    html += `<div class="bill-reply">${data.reply}</div>`;
+                    addAiMessage(html, walletStream);
+                    updateWalletDashboard();
+                } else {
+                    addAiMessage(data.reply || "未识别到金额。", walletStream);
+                }
+            }
+        } catch (e) { removeTyping(); addAiMessage("请重试。", walletStream); }
+    }
+
+    async function askGeminiVision(base64) {
+        // 视觉功能目前主要适配 Gemini
+        if (modelProvider !== 'gemini') {
+            addAiMessage("（当前模型暂不支持视觉功能，但我收到了你的照片）", chatStream);
+            return;
+        }
+        
+        showTyping(chatStream);
+        const systemPrompt = `你叫 ${aiName}，是用户 ${userName} 的挚友。请用温暖、平实的语气评论这张照片。不要太机械。`;
+        // 这里需要构造 Gemini 特有的 vision payload，暂时复用 callLLM 的 gemini 逻辑
+        let messages = [{ role: "user", content: `[图片] ${systemPrompt}` }]; // 占位，实际逻辑在 callLLM
+        
+        const reply = await callLLM(messages, true, base64);
+        removeTyping();
+        addAiMessage(reply, chatStream);
+        context.history.push({ role: "model", parts: [{ text: reply }] });
+    }
+
+    function updateWalletDashboard() {
+        const now = new Date();
+        const curMonth = now.getMonth();
+        const curYear = now.getFullYear();
+        let income = 0, expense = 0, cats = {};
+        transactions.forEach(t => {
+            const d = new Date(t.id);
+            if (d.getMonth() === curMonth && d.getFullYear() === curYear) {
+                if (t.type === 'in') income += t.amount;
+                else { expense += t.amount; cats[t.category] = (cats[t.category] || 0) + t.amount; }
+            }
+        });
+        document.getElementById('w-income').innerText = `+${income.toFixed(2)}`;
+        document.getElementById('w-expense').innerText = `-${expense.toFixed(2)}`;
+        document.getElementById('w-balance').innerText = (income - expense).toFixed(2);
+        
+        if (expense > 0) {
+            let gradients = [], start = 0, i = 0, legendHtml = '';
+            // 莫兰迪色系
+            const colors = ['#e6b8a2', '#deab90', '#d4a373', '#faedcd', '#ccd5ae']; 
+            for (let cat in cats) {
+                let pct = (cats[cat] / expense) * 100;
+                let color = colors[i % colors.length];
+                gradients.push(`${color} ${start}% ${start + pct}%`);
+                start += pct;
+                legendHtml += `<div style="display:flex;align-items:center;gap:5px;"><span style="width:8px;height:8px;background:${color};border-radius:50%"></span> ${cat} ${Math.round(pct)}%</div>`;
+                i++;
+            }
+            document.getElementById('category-chart').style.background = `conic-gradient(${gradients.join(', ')})`;
+            document.getElementById('chart-legend').innerHTML = legendHtml;
+        } else {
+            document.getElementById('category-chart').style.background = '#eee';
+            document.getElementById('chart-legend').innerHTML = '本月暂无支出';
+        }
+    }
+
+    function renderInsights() {
+        let stats = { happy:0, sad:0, calm:0, angry:0 };
+        diaries.forEach(d => {
+            const m = (d.mood || "").toLowerCase();
+            if(m.includes('happy') || m.includes('开心')) stats.happy++;
+            else if(m.includes('sad') || m.includes('难过')) stats.sad++;
+            else if(m.includes('angry') || m.includes('生气')) stats.angry++;
+            else stats.calm++;
+        });
+        const moodData = [
+            { label: "开心", val: stats.happy, color: "#f39c12" },
+            { label: "平静", val: stats.calm, color: "#27ae60" },
+            { label: "难过", val: stats.sad, color: "#2980b9" },
+            { label: "焦虑", val: stats.angry, color: "#c0392b" }
+        ];
+        document.getElementById('mood-stats').innerHTML = moodData.map(m => `
+            <div class="ink-bottle"><div class="ink-blob" style="background:${m.color}"></div><div class="ink-val" style="color:${m.color}">${m.val}</div><div class="ink-label">${m.label}</div></div>
+        `).join('');
+
+        const now = new Date();
+        const header = document.getElementById('cal-header');
+        const grid = document.getElementById('cal-grid');
+        header.innerText = `${now.getFullYear()} . ${now.getMonth()+1}`;
+        grid.innerHTML = '';
+        ['S','M','T','W','T','F','S'].forEach(d => grid.innerHTML+=`<div style="font-size:12px;color:#aaa;">${d}</div>`);
+        const daysInMonth = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
+        const firstDay = new Date(now.getFullYear(), now.getMonth(), 1).getDay();
+        for(let i=0; i<firstDay; i++) grid.innerHTML+=`<div></div>`;
+        for(let d=1; d<=daysInMonth; d++) {
+            const entry = diaries.find(e => e.year===now.getFullYear() && e.month===now.getMonth() && e.day===d);
+            let circle = '';
+            if(entry) {
+                let color = "#27ae60";
+                const m = (entry.mood || "").toLowerCase();
+                if(m.includes('happy') || m.includes('开心')) color = "#f39c12";
+                if(m.includes('sad') || m.includes('难过')) color = "#2980b9";
+                if(m.includes('angry') || m.includes('生气')) color = "#c0392b";
+                circle = `<div class="mood-circle" style="border-color:${color}"></div>`;
+            }
+            const div = document.createElement('div');
+            div.className = 'cal-cell';
+            div.innerHTML = `${d}${circle}`;
+            if(entry) div.onclick = () => showDetail(entry.id);
+            grid.appendChild(div);
+        }
+    }
+
+    function addAiMessage(html, container) {
+        const div = document.createElement('div');
+        div.className = 'msg-group';
+        div.innerHTML = `<div class="ai-name">${aiName}</div><div class="msg-ai">${html}</div>`;
+        container.appendChild(div); scrollToBottom();
+    }
+
+    function addUserMessage(text, container) {
+        const div = document.createElement('div');
+        div.className = 'msg-group';
+        div.innerHTML = `<div class="msg-user">${text}</div>`;
+        container.appendChild(div); scrollToBottom();
+    }
+    
+    imgInput.addEventListener('change', function(e) {
+        if (e.target.files && e.target.files[0]) {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const base64 = event.target.result;
+                addPolaroid(base64);
+                if (currentTab === 'chat') {
+                    context.imageData = base64;
+                    context.history.push({ role: "user", parts: [{ text: "[分享了一张照片]" }] });
+                    askGeminiVision(base64);
+                } else { addUserMessage("[图片]", walletStream); }
+            }
+            reader.readAsDataURL(file);
+        }
+        this.value = '';
+    });
+
+    function addPolaroid(src) {
+        const container = currentTab === 'chat' ? chatStream : walletStream;
+        const div = document.createElement('div');
+        div.className = 'msg-group';
+        div.innerHTML = `<div class="polaroid"><img src="${src}"></div>`;
+        container.appendChild(div); scrollToBottom();
+    }
+
+    function showTyping(container) {
+        const div = document.createElement('div'); div.id = 'typing'; div.className = 'msg-group';
+        div.innerHTML = `<div class="ai-name">${aiName}</div><div class="msg-ai" style="color:#aaa;">正在书写...</div>`;
+        container.appendChild(div); scrollToBottom();
+    }
+    function removeTyping() { const el = document.getElementById('typing'); if(el) el.remove(); }
+    
+    function scrollToBottom() { 
+        const page = document.getElementById(`page-${currentTab}`);
+        page.scrollTop = page.scrollHeight;
+    }
+
+    function switchHistoryMode(mode) {
+        document.getElementById('sub-timeline').classList.toggle('active', mode === 'timeline');
+        document.getElementById('sub-capsule').classList.toggle('active', mode === 'capsule');
+        if (mode === 'timeline') {
+            document.getElementById('history-list').classList.remove('hidden');
+            document.getElementById('capsule-list').classList.add('hidden');
+            renderHistory();
+        } else {
+            document.getElementById('history-list').classList.add('hidden');
+            document.getElementById('capsule-list').classList.remove('hidden');
+            renderCapsules();
+        }
+    }
+
+    function renderHistory() {
+        const list = document.getElementById('history-list');
+        list.innerHTML = '';
+        diaries.forEach(d => {
+            const div = document.createElement('div');
+            div.className = 'memory-card-row';
+            div.onclick = () => showDetail(d.id);
+            
+            let moodColor = "#ccc";
+            const m = (d.mood || "").toLowerCase();
+            if(m.includes('happy')||m.includes('开心')) moodColor="#f39c12";
+            if(m.includes('sad')||m.includes('难过')) moodColor="#2980b9";
+            
+            let imgHTML = d.image ? `<img src="${d.image}" class="memory-cover-img">` : `<div class="memory-no-img"><i class="fas fa-feather-alt"></i></div>`;
+            
+            div.innerHTML = `
+                ${imgHTML}
+                <div class="memory-mood-stamp" style="border-color:${moodColor}; background:${moodColor}20"></div>
+                <div class="memory-content">
+                    <div class="memory-meta">${d.date}</div>
+                    <div class="memory-title">${d.title}</div>
+                    <div class="memory-text">${d.content}</div>
+                </div>
+            `;
+            list.appendChild(div);
+        });
+    }
+
+    function renderCapsules() {
+        const list = document.getElementById('capsule-list');
+        list.innerHTML = '';
+        const now = Date.now();
+        if (capsules.length === 0) {
+            list.innerHTML = `<div style="text-align:center;color:#ccc;margin-top:50px;">还没有埋下胶囊</div>`;
+            return;
+        }
+        capsules.forEach(c => {
+            const isLocked = now < c.openTimestamp;
+            const div = document.createElement('div');
+            div.className = `capsule-card ${isLocked ? 'locked' : 'unlocked'}`;
+            if (isLocked) {
+                div.innerHTML = `<div class="capsule-icon"><i class="fas fa-lock"></i></div><div style="text-align:center;font-weight:bold;">封存中</div><div class="capsule-date">开启时间：${c.openDateStr}</div>`;
+                div.onclick = () => alert(`还没到时间呢！\n开启日期：${c.openDateStr}`);
+            } else {
+                div.innerHTML = `<div class="capsule-icon"><i class="fas fa-envelope-open-text"></i></div><div style="text-align:center;font-weight:bold;">已开启</div><div class="capsule-date">来自：${c.createDate}</div><div style="margin-top:10px;font-style:italic;">“${c.content}”</div>`;
+            }
+            list.appendChild(div);
+        });
+    }
+
+    function showDetail(id) {
+        const entry = diaries.find(d => d.id === id);
+        if(!entry) return;
+        const view = document.getElementById('detail-content');
+        let imgHtml = entry.image ? `<img src="${entry.image}" style="max-width:100%; border-radius:4px; margin-bottom:20px; box-shadow:0 2px 10px rgba(0,0,0,0.1);">` : '';
+        view.innerHTML = `<div class="letter-date">${entry.date}</div><h2 style="font-family:var(--font-hand); margin-bottom:20px;">${entry.title}</h2>${imgHtml}<div class="letter-content">${entry.content}</div><div class="letter-sign">—— 你的${aiName}</div>`;
+        switchTab('detail');
+    }
+
+    function switchTab(tab) {
+        currentTab = tab;
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(`page-${tab}`).classList.add('active');
+        if(tab !== 'detail') {
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            if(tab === 'chat' || tab === 'wallet') {
+                document.getElementById('footer-dock').style.display = 'flex';
+                document.getElementById('btn-img').style.display = (tab === 'wallet') ? 'none' : 'flex';
+                document.getElementById('btn-capsule').style.display = (tab === 'wallet') ? 'none' : 'flex';
+                userInput.placeholder = (tab === 'wallet') ? '记一笔 (如: 奶茶 20)' : '写点什么...';
+                if(tab === 'wallet') { sealWrapper.classList.remove('show'); capsulePicker.classList.remove('show'); capsuleBackdrop.classList.remove('show'); }
+            } else { document.getElementById('footer-dock').style.display = 'none'; }
+        } else { document.getElementById('footer-dock').style.display = 'none'; }
+    }
+
+    function compressImage(src, maxWidth, quality, callback) {
+        const img = new Image();
+        img.src = src;
+        img.onload = function() {
+            const canvas = document.createElement('canvas');
+            let w = img.width, h = img.height;
+            if (w > maxWidth) { h *= maxWidth / w; w = maxWidth; }
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            callback(canvas.toDataURL('image/jpeg', quality));
+        }
+    }
+</script>
+</body>
+</html>
